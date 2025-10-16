@@ -8,3 +8,7 @@
     lef: 50%;
     transform: translate(50%, -50%);
 }
+
+.input-error::placeholder {
+  color: #ff0004 !important;
+}

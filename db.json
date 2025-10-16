@@ -19,6 +19,16 @@
       "gender": true,
       "status": true,
       "isAdmin": false
+    },
+    {
+      "id": "a9f0",
+      "fullName": "User2",
+      "email": "user2@gmail.com",
+      "password": "123456",
+      "phone": "00000000001",
+      "gender": true,
+      "status": true,
+      "isAdmin": false
     }
   ]
 }

@@ -11,6 +11,62 @@ export default function Signup() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
+  //Validation states
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Error states
+  const [errors, setErrors] = useState({
+    fullName: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  let data = {
+    fullName: fullName,
+    email: email,
+    password: password,
+  };
+
+  // Real-time validation
+  const validateEmail = (value: string) => {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!value) return "Please enter your email ...";
+    if (!regex.test(value)) return "Invalid email format!";
+    return "";
+  };
+
+  const validatePassword = (value: string) => {
+    if (!value) return "Please enter your password ...";
+    if (value.length < 6) return "Password must be at least 6 characters!";
+    return "";
+  };
+
+  // Handle input changes (real-time)
+  const handleChange = (field: string, value: string) => {
+    if (field === "fullName") setFullName(value);
+    if (field === "email") setEmail(value);
+    if (field === "password") setPassword(value);
+    if (field === "confirmPassword") setConfirmPassword(value);
+
+    setErrors((prev) => ({
+      ...prev,
+      [field]:
+        field === "email"
+          ? validateEmail(value)
+          : field === "password"
+          ? validatePassword(value)
+          : value
+          ? ""
+          : `Please enter your ${
+              field === "fullName" ? "username" : "confirm password"
+            } ...`,
+    }));
+  };
+
   async function signUpHandle(e: FormEvent) {
     e.preventDefault();
 
@@ -18,33 +74,51 @@ export default function Signup() {
       return;
     }
 
+    setLoading(true);
     setSuccess(false);
-    let data = {
-      fullName: (e.target as any).fullName.value,
-      email: (e.target as any).email.value,
-      password: (e.target as any).password.value,
-      confirmPassword: (e.target as any).confirmPassword.value,
+
+    const newErrors: any = {
+      fullName: fullName ? "" : "Please enter your username ...",
+      email: validateEmail(email),
+      password: validatePassword(password),
+      confirmPassword: confirmPassword
+        ? ""
+        : "Please enter your confirm password ...",
     };
 
-    console.log("da vao", data);
-    setLoading(true);
+    if (confirmPassword != password) {
+      newErrors.confirmPassword = "Passwords do not match!";
+    }
+    setErrors(newErrors);
+
+    // Nếu có lỗi => dừng
+    if (Object.values(newErrors).some((msg) => msg !== "")) {
+      setLoading(false);
+      return;
+    }
 
     try {
-      if (data.confirmPassword != data.password) {
-        alert("Mat khau khong khop!!!");
-        setLoading(false);
-        return;
-      }
-
       let result = await Apis.user.signUp(data);
-      console.log("Người dùng " + result.fullName + " đã đăng ký thành công");
-      window.location.href = "signin";
+      console.log("User " + result.fullName + " registered successfully!");
       setSuccess(true);
+      window.location.href = "signin";
     } catch (err) {
-      alert(err.message);
+      setErrors((prev) => ({
+        ...prev,
+        email: "Email already exists!",
+      }));
+      console.log(err.message);
     }
     setLoading(false);
   }
+
+  const getInputStyle = (field: string) => ({
+    height: 42,
+    width: 400,
+    marginBottom: 8,
+    borderColor: errors[field as keyof typeof errors] ? "#FF0004" : "#ccc",
+    color: errors[field as keyof typeof errors] ? "#FF0004" : "#000",
+  });
 
   return (
     <div
@@ -91,84 +165,78 @@ export default function Signup() {
 
         <form onSubmit={signUpHandle}>
           <Input
-            type="text"
             name="fullName"
             placeholder="Username here ..."
-            required
+            value={fullName}
+            onChange={(e) => handleChange("fullName", e.target.value)}
+            className={errors.fullName ? "input-error" : ""}
             style={{
-              height: 42,
-              width: 400,
-              marginBottom: 8,
-              borderColor: !success ? "#FF0004" : "#ccc",
+              ...getInputStyle("fullName"),
             }}
           />
-          {!success && (
+          {errors.fullName && (
             <Typography.Text
               type="danger"
               style={{ display: "block", textAlign: "left", marginBottom: 8 }}
             >
-              Please enter your username ...
+              {errors.fullName}
             </Typography.Text>
           )}
 
           <Input
-            type="email"
             name="email"
             placeholder="Email here ..."
-            required
+            value={email}
+            onChange={(e) => handleChange("email", e.target.value)}
+            className={errors.email ? "input-error" : ""}
             style={{
-              height: 42,
-              width: 400,
-              marginBottom: 8,
-              borderColor: !success ? "#FF0004" : "#ccc",
+              ...getInputStyle("email"),
             }}
           />
-          {!success && (
+          {errors.email && (
             <Typography.Text
               type="danger"
               style={{ display: "block", textAlign: "left", marginBottom: 8 }}
             >
-              Please enter your email ...
+              {errors.email}
             </Typography.Text>
           )}
 
           <Input.Password
             name="password"
             placeholder="Password here ..."
-            required
+            value={password}
+            onChange={(e) => handleChange("password", e.target.value)}
+            className={errors.password ? "input-error" : ""}
             style={{
-              height: 42,
-              width: 400,
-              marginBottom: 8,
-              borderColor: !success ? "#FF0004" : "#ccc",
+              ...getInputStyle("password"),
             }}
           />
-          {!success && (
+          {errors.password && (
             <Typography.Text
               type="danger"
               style={{ display: "block", textAlign: "left", marginBottom: 8 }}
             >
-              Please enter your password ...
+              {errors.password}
             </Typography.Text>
           )}
 
           <Input.Password
             name="confirmPassword"
             placeholder="Confirm password here ..."
-            required
+            value={confirmPassword}
+            onChange={(e) => handleChange("confirmPassword", e.target.value)}
+            className={errors.confirmPassword ? "input-error" : ""}
             style={{
-              height: 42,
-              width: 400,
-              marginBottom: 8,
-              borderColor: !success ? "#FF0004" : "#ccc",
+              ...getInputStyle("confirmPassword"),
             }}
           />
-          {!success && (
+          {errors.confirmPassword && (
             <Typography.Text
               type="danger"
               style={{ display: "block", textAlign: "left", marginBottom: 8 }}
             >
-              Please enter your confirm password ...
+              {errors.confirmPassword}
             </Typography.Text>
           )}
 

@@ -1,10 +1,15 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable prefer-const */
-import type { message } from "antd";
+import { message } from "antd";
 import axios from "axios";
 
 export interface SignUpDTO {
   fullName: string;
+  email: string;
+  password: string;
+}
+
+export interface SignInDTO {
   email: string;
   password: string;
 }
@@ -17,8 +22,7 @@ export const UserApi = {
 
     if (result.data.length > 0) {
       throw {
-        message: "Email da ton tai",
-        isSuccess: false,
+        message: "Exsited Email",
       };
     }
 
@@ -40,5 +44,31 @@ export const UserApi = {
       });
 
     return newUserRes;
+  },
+
+  signIn: async (data: SignInDTO) => {
+    try {
+      let findUserByEmail = await axios.get(
+        `http://localhost:3000/users?email=` + data.email
+      );
+      console.log("User found by Email", findUserByEmail);
+      const user = findUserByEmail.data[0];
+
+      if (findUserByEmail.data.length <= 0) {
+        throw {
+          message: "User does not exist",
+        };
+      }
+
+      if (data.password != user.password) {
+        throw {
+          message: "Wrond password",
+        };
+      }
+
+      return user;
+    } catch (err) {
+      throw err.message ? err : { message: "Sign in failed" };
+    }
   },
 };
