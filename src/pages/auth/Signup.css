@@ -1,0 +1,10 @@
+.signUp-btn {
+    position: relative;
+}
+
+.btn-loading {
+    position: absolute;
+    top: 50%;
+    lef: 50%;
+    transform: translate(50%, -50%);
+}
