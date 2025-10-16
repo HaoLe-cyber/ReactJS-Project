@@ -1,14 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable prefer-const */
-import { Spin } from "antd";
+import { Input, Button, Typography, Spin, Card } from "antd";
 // import axios from "axios";
 import React, { useState, type FormEvent } from "react";
 import "./Signup.css";
 import { Apis } from "../../apis";
-// import { UserApi } from "../../apis/core/user.api";
+import backgroundImage from "../../assets/images/background_image.png";
 
 export default function Signup() {
   const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   async function signUpHandle(e: FormEvent) {
     e.preventDefault();
@@ -17,6 +18,7 @@ export default function Signup() {
       return;
     }
 
+    setSuccess(false);
     let data = {
       fullName: (e.target as any).fullName.value,
       email: (e.target as any).email.value,
@@ -35,7 +37,9 @@ export default function Signup() {
       }
 
       let result = await Apis.user.signUp(data);
-      alert("Người dùng " + result.fullName + " đã đăng ký thành công");
+      console.log("Người dùng " + result.fullName + " đã đăng ký thành công");
+      window.location.href = "signin";
+      setSuccess(true);
     } catch (err) {
       alert(err.message);
     }
@@ -43,37 +47,163 @@ export default function Signup() {
   }
 
   return (
-    <div>
-      <h1>Sign Up</h1>
-      <form
-        onSubmit={(e) => {
-          signUpHandle(e);
+    <div
+      style={{
+        height: "100vh",
+        width: "100vw",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundImage: `url(${backgroundImage})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
+      <Card
+        style={{
+          width: 448,
+          borderRadius: 12,
+          textAlign: "center",
+          boxShadow: "0 0 10px rgba(0,0,0,0.15)",
         }}
       >
-        <input
-          type="text"
-          placeholder="Username here..."
-          name="fullName"
-          required
-        />
-        <input type="email" placeholder="email" name="email" required />
-        <input
-          type="password"
-          placeholder="Password here..."
-          name="password"
-          required
-        />
-        <input
-          type="password"
-          placeholder="Confirm password here..."
-          name="confirmPassword"
-          required
-        />
-        <button className="signUp-btn">
+        <Typography.Title
+          level={3}
+          style={{ marginBottom: 15, color: "#000", fontWeight: 600 }}
+        >
           Sign Up
-          <div className="btn-loading">{loading && <Spin />}</div>
-        </button>
-      </form>
+        </Typography.Title>
+
+        {success && (
+          <Typography.Text
+            style={{
+              display: "block",
+              color: "green",
+              fontWeight: 500,
+              marginBottom: 10,
+              padding: "5px",
+            }}
+          >
+            Sign Up Successfully
+          </Typography.Text>
+        )}
+
+        <form onSubmit={signUpHandle}>
+          <Input
+            type="text"
+            name="fullName"
+            placeholder="Username here ..."
+            required
+            style={{
+              height: 42,
+              width: 400,
+              marginBottom: 8,
+              borderColor: !success ? "#FF0004" : "#ccc",
+            }}
+          />
+          {!success && (
+            <Typography.Text
+              type="danger"
+              style={{ display: "block", textAlign: "left", marginBottom: 8 }}
+            >
+              Please enter your username ...
+            </Typography.Text>
+          )}
+
+          <Input
+            type="email"
+            name="email"
+            placeholder="Email here ..."
+            required
+            style={{
+              height: 42,
+              width: 400,
+              marginBottom: 8,
+              borderColor: !success ? "#FF0004" : "#ccc",
+            }}
+          />
+          {!success && (
+            <Typography.Text
+              type="danger"
+              style={{ display: "block", textAlign: "left", marginBottom: 8 }}
+            >
+              Please enter your email ...
+            </Typography.Text>
+          )}
+
+          <Input.Password
+            name="password"
+            placeholder="Password here ..."
+            required
+            style={{
+              height: 42,
+              width: 400,
+              marginBottom: 8,
+              borderColor: !success ? "#FF0004" : "#ccc",
+            }}
+          />
+          {!success && (
+            <Typography.Text
+              type="danger"
+              style={{ display: "block", textAlign: "left", marginBottom: 8 }}
+            >
+              Please enter your password ...
+            </Typography.Text>
+          )}
+
+          <Input.Password
+            name="confirmPassword"
+            placeholder="Confirm password here ..."
+            required
+            style={{
+              height: 42,
+              width: 400,
+              marginBottom: 8,
+              borderColor: !success ? "#FF0004" : "#ccc",
+            }}
+          />
+          {!success && (
+            <Typography.Text
+              type="danger"
+              style={{ display: "block", textAlign: "left", marginBottom: 8 }}
+            >
+              Please enter your confirm password ...
+            </Typography.Text>
+          )}
+
+          <Button
+            htmlType="submit"
+            type="primary"
+            style={{
+              width: "100%",
+              backgroundColor: "#16a34a",
+              borderColor: "#16a34a",
+              borderRadius: 5,
+              fontWeight: 500,
+              height: 40,
+            }}
+          >
+            {loading ? <Spin /> : "Sign Up"}
+          </Button>
+        </form>
+
+        <Typography.Text
+          style={{
+            display: "block",
+            marginTop: 15,
+            fontSize: 13,
+          }}
+        >
+          You have account?{" "}
+          <a
+            href="/signin"
+            style={{ color: "#1677ff", textDecoration: "none" }}
+          >
+            Sign In
+          </a>
+        </Typography.Text>
+      </Card>
     </div>
   );
 }
