@@ -78,8 +78,10 @@ export default function Signin() {
 
     try {
       let result = await Apis.user.signIn(data);
-      console.log("User" + result.email + " logged in");
+      console.log("User " + result.email + " logged in");
+      localStorage.setItem("user", JSON.stringify(result));
       setSuccess(true);
+
       window.location.href = "/";
     } catch (err) {
       setErrors((prev) => ({
