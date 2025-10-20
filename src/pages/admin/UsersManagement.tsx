@@ -17,8 +17,8 @@ export default function UsersManagement() {
       setLoading(true);
       try {
         const res = await Apis.user.getAll();
-        setUsers(res.data);
-        setFilteredUsers(res.data);
+        setUsers(res);
+        setFilteredUsers(res);
       } catch (err) {
         console.log("Error fetching users: ", err);
       } finally {
@@ -52,21 +52,46 @@ export default function UsersManagement() {
   const currentUsers = filteredUsers.slice(startIndex, startIndex + pageSize);
 
   return (
-    <div style={{ padding: 24, background: "#fff", borderRadius: 8 }}>
-      <h2 style={{ marginBottom: 20 }}>Users Management</h2>
-
-      <Input
-        placeholder="Search user by name..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
+    <div
+      style={{
+        padding: 24,
+        background: "#fff",
+        borderRadius: 8,
+        boxShadow: "0 0 10px rgba(0,0,0,0.05)",
+      }}
+    >
+      {/* --- Header: Title + Search --- */}
+      <div
         style={{
-          width: 300,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
           marginBottom: 20,
-          borderRadius: 6,
-          height: 38,
         }}
-      />
+      >
+        <h2
+          style={{
+            margin: 0,
+            fontWeight: 600,
+            color: "#000",
+          }}
+        >
+          Users Management
+        </h2>
 
+        <Input
+          placeholder="Search user by name..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          style={{
+            width: 300,
+            borderRadius: 6,
+            height: 38,
+          }}
+        />
+      </div>
+
+      {/* --- Main Content --- */}
       {loading ? (
         <div style={{ textAlign: "center", marginTop: 50 }}>
           <Spin size="large" />
@@ -78,7 +103,11 @@ export default function UsersManagement() {
             pagination={false}
             rowKey="id"
             bordered
-            style={{ borderRadius: 8 }}
+            style={{
+              borderRadius: 8,
+              marginTop: 50,
+              overflow: "hidden",
+            }}
           >
             <Table.Column
               title="STT"
@@ -127,13 +156,21 @@ export default function UsersManagement() {
             />
           </Table>
 
-          <Pagination
-            current={currentPage}
-            pageSize={pageSize}
-            total={filteredUsers.length}
-            onChange={(page) => setCurrentPage(page)}
-            style={{ marginTop: 20, textAlign: "right" }}
-          />
+          {/* --- Pagination --- */}
+          <div
+            style={{
+              marginTop: 50,
+              display: "flex",
+              justifyContent: "flex-end", // 👉 canh phải
+            }}
+          >
+            <Pagination
+              current={currentPage}
+              pageSize={pageSize}
+              total={filteredUsers.length}
+              onChange={(page) => setCurrentPage(page)}
+            />
+          </div>
         </>
       )}
     </div>

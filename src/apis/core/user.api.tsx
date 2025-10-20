@@ -85,10 +85,16 @@ export const UserApi = {
 
   getAll: async () => {
     try {
-      let res = await axios.get(`http://localhost:3000/users`);
-      console.log("All Users", res.data);
+      const getAllUsers = await axios.get(`http://localhost:3000/users`);
+      console.log("All Users", getAllUsers);
 
-      return res.data;
+      if (getAllUsers.data.length <= 0) {
+        throw {
+          message: "User List Empty",
+        };
+      }
+
+      return getAllUsers.data;
     } catch (err) {
       throw err.message ? err : { message: "fetch users from Api failed" };
     }

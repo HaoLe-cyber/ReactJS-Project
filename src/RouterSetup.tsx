@@ -9,6 +9,7 @@ import Signin from "./pages/auth/user/Signin";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminSignin from "./pages/auth/admin/AdminSignin";
 import UsersManagement from "./pages/admin/UsersManagement";
+import CatagoryManagement from "./pages/admin/CatagoryManagement";
 
 export default function RouterSetup() {
   return (
@@ -35,7 +36,7 @@ export default function RouterSetup() {
       <Route path="/admin" element={<AdminLayout />}>
         {/* <Route index element={<AdminDashboard />} /> */}
         <Route path="users" element={<UsersManagement />} />
-        {/* <Route path="category" element={<AdminCategory />} /> */}
+        <Route path="category" element={<CatagoryManagement />} />
       </Route>
     </Routes>
   );

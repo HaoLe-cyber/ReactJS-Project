@@ -82,7 +82,13 @@ export default function Signin() {
       localStorage.setItem("user", JSON.stringify(result));
       setSuccess(true);
 
-      window.location.href = "/";
+      console.log("SignIn Result:", result);
+
+      if (!result.isAdmin) {
+        window.location.href = "/";
+      } else {
+        window.location.href = "admin";
+      }
     } catch (err) {
       setErrors((prev) => ({
         ...prev,

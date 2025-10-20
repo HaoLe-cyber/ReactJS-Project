@@ -81,7 +81,11 @@ export default function AdminSignin() {
       localStorage.setItem("user", JSON.stringify(result));
       setSuccess(true);
 
-      window.location.href = "/admin/dashboard";
+      if (!result.isAdmin) {
+        window.location.href = "/";
+      } else {
+        window.location.href = "/admin/dashboard";
+      }
     } catch (err: any) {
       const message =
         err.message === "Incorrect account or password"
