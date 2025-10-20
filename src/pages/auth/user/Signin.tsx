@@ -3,8 +3,8 @@
 import { Input, Button, Typography, Spin, Card } from "antd";
 import React, { useState, type FormEvent } from "react";
 import "./Signup.css";
-import { Apis } from "../../apis";
-import backgroundImage from "../../assets/images/background_image.png";
+import { Apis } from "../../../apis";
+import backgroundImage from "../../../assets/images/background_image.png";
 
 export default function Signin() {
   const [loading, setLoading] = useState(false);

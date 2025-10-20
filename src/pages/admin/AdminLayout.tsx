@@ -6,10 +6,11 @@ import {
   TagsOutlined,
   LogoutOutlined,
 } from "@ant-design/icons";
+import { Outlet } from "react-router-dom";
 
 const { Header, Sider, Content } = Layout;
 
-export default function AdminLayout({ children }) {
+export default function AdminLayout() {
   const handleLogout = () => {
     if (window.confirm("Are you sure you want to sign out?")) {
       localStorage.removeItem("user");
@@ -30,7 +31,6 @@ export default function AdminLayout({ children }) {
           justifyContent: "space-between",
         }}
       >
-        {/* Logo + Menu */}
         <div>
           <div
             style={{
@@ -82,7 +82,6 @@ export default function AdminLayout({ children }) {
           />
         </div>
 
-        {/* Sign out button */}
         <div
           style={{
             padding: "10px 16px",
@@ -107,7 +106,6 @@ export default function AdminLayout({ children }) {
 
       {/* MAIN LAYOUT */}
       <Layout>
-        {/* NAVBAR */}
         <Header
           style={{
             backgroundColor: "#fff",
@@ -125,7 +123,6 @@ export default function AdminLayout({ children }) {
           />
         </Header>
 
-        {/* MAIN CONTENT */}
         <Content
           style={{
             padding: 24,
@@ -133,7 +130,7 @@ export default function AdminLayout({ children }) {
             minHeight: "calc(100vh - 64px)",
           }}
         >
-          {children}
+          <Outlet />
         </Content>
       </Layout>
     </Layout>

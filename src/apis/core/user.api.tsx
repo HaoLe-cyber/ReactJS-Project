@@ -3,6 +3,17 @@
 import { message } from "antd";
 import axios from "axios";
 
+export interface GetAllUser {
+  id: string;
+  fullName: string;
+  email: string;
+  password: string;
+  phone: string;
+  gender: boolean;
+  status: boolean;
+  isAdmin: boolean;
+}
+
 export interface SignUpDTO {
   fullName: string;
   email: string;
@@ -69,6 +80,17 @@ export const UserApi = {
       return user;
     } catch (err) {
       throw err.message ? err : { message: "Sign in failed" };
+    }
+  },
+
+  getAll: async () => {
+    try {
+      let res = await axios.get(`http://localhost:3000/users`);
+      console.log("All Users", res.data);
+
+      return res.data;
+    } catch (err) {
+      throw err.message ? err : { message: "fetch users from Api failed" };
     }
   },
 };

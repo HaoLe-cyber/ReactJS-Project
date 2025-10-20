@@ -1,0 +1,64 @@
+/* ==== Input Error Styles ==== */
+.input-error {
+  border-color: #ff0004 !important;
+  color: #ff0004 !important;
+}
+
+.input-error::placeholder {
+  color: #ff7b7b !important;
+  opacity: 1;
+}
+
+/* ==== Button Hover Animation ==== */
+.ant-btn-primary {
+  transition: all 0.3s ease !important;
+}
+
+.ant-btn-primary:hover {
+  background-color: #3730a3 !important;
+  border-color: #3730a3 !important;
+}
+
+/* ==== Checkbox & Text Colors ==== */
+.ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #4f46e5 !important;
+  border-color: #4f46e5 !important;
+}
+
+.ant-checkbox:hover .ant-checkbox-inner {
+  border-color: #4f46e5 !important;
+}
+
+/* ==== Smooth fade-in for card ==== */
+.ant-card {
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==== Placeholder text styling ==== */
+.ant-input::placeholder,
+.ant-input-password input::placeholder {
+  color: #999;
+}
+
+/* ==== Responsive (optional) ==== */
+@media (max-width: 480px) {
+  .ant-card {
+    width: 90% !important;
+  }
+
+  .ant-input,
+  .ant-input-password {
+    width: 100% !important;
+  }
+}

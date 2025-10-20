@@ -1,37 +1,32 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable prefer-const */
-import { Input, Button, Typography, Spin, Card } from "antd";
-// import axios from "axios";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Input, Button, Typography, Spin, Card, Checkbox } from "antd";
 import React, { useState, type FormEvent } from "react";
-import "./Signup.css";
-import { Apis } from "../../apis";
-import backgroundImage from "../../assets/images/background_image.png";
+import "./AdminSignin.css";
+import { Apis } from "../../../apis";
 
-export default function Signup() {
+export default function AdminSignin() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [generalError, setGeneralError] = useState("");
 
-  //Validation states
-  const [fullName, setFullName] = useState("");
+  // Validation states
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [remember, setRemember] = useState(false);
 
   // Error states
   const [errors, setErrors] = useState({
-    fullName: "",
     email: "",
     password: "",
-    confirmPassword: "",
   });
 
   let data = {
-    fullName: fullName,
     email: email,
     password: password,
   };
 
-  // Real-time validation
+  // Validation
   const validateEmail = (value: string) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!value) return "Please enter your email ...";
@@ -41,16 +36,13 @@ export default function Signup() {
 
   const validatePassword = (value: string) => {
     if (!value) return "Please enter your password ...";
-    if (value.length < 6) return "Password must be at least 6 characters!";
     return "";
   };
 
-  // Handle input changes (real-time)
+  // Handle real-time input
   const handleChange = (field: string, value: string) => {
-    if (field === "fullName") setFullName(value);
     if (field === "email") setEmail(value);
     if (field === "password") setPassword(value);
-    if (field === "confirmPassword") setConfirmPassword(value);
 
     setErrors((prev) => ({
       ...prev,
@@ -59,56 +51,49 @@ export default function Signup() {
           ? validateEmail(value)
           : field === "password"
           ? validatePassword(value)
-          : value
-          ? ""
-          : `Please enter your ${
-              field === "fullName" ? "username" : "confirm password"
-            } ...`,
+          : value,
     }));
   };
 
-  async function signUpHandle(e: FormEvent) {
+  async function signInHandle(e: FormEvent) {
     e.preventDefault();
-
-    if (loading) {
-      return;
-    }
+    if (loading) return;
 
     setLoading(true);
     setSuccess(false);
+    setGeneralError("");
 
     const newErrors: any = {
-      fullName: fullName ? "" : "Please enter your username ...",
       email: validateEmail(email),
       password: validatePassword(password),
-      confirmPassword: confirmPassword
-        ? ""
-        : "Please enter your confirm password ...",
     };
 
-    if (confirmPassword != password) {
-      newErrors.confirmPassword = "Passwords do not match!";
-    }
     setErrors(newErrors);
 
-    // Nếu có lỗi => dừng
     if (Object.values(newErrors).some((msg) => msg !== "")) {
       setLoading(false);
       return;
     }
 
     try {
-      let result = await Apis.user.signUp(data);
-      console.log("User " + result.fullName + " registered successfully!");
+      let result = await Apis.user.signIn(data);
+      console.log("Admin " + result.email + " logged in");
+      localStorage.setItem("user", JSON.stringify(result));
       setSuccess(true);
-      window.location.href = "signin";
-    } catch (err) {
-      setErrors((prev) => ({
-        ...prev,
-        email: "Email already exists!",
-      }));
+
+      window.location.href = "/admin/dashboard";
+    } catch (err: any) {
+      const message =
+        err.message === "Incorrect account or password"
+          ? "Incorrect account or password"
+          : err.message === "Your account blocked!"
+          ? "Your account blocked!, Please contact admin"
+          : "Login failed. Please try again.";
+
+      setGeneralError(message);
       console.log(err.message);
     }
+
     setLoading(false);
   }
 
@@ -128,10 +113,7 @@ export default function Signup() {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        backgroundImage: `url(${backgroundImage})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
+        backgroundColor: "#F5F6FA",
       }}
     >
       <Card
@@ -139,15 +121,40 @@ export default function Signup() {
           width: 448,
           borderRadius: 12,
           textAlign: "center",
-          boxShadow: "0 0 10px rgba(0,0,0,0.15)",
+          boxShadow: "0 4px 15px rgba(0,0,0,0.1)",
+          paddingTop: 35,
+          paddingBottom: 35,
         }}
       >
+        {/* Title */}
         <Typography.Title
           level={3}
-          style={{ marginBottom: 15, color: "#000", fontWeight: 600 }}
+          style={{
+            marginBottom: 4,
+            fontWeight: 600,
+            color: "#000",
+          }}
         >
-          Sign Up
+          Financial <span style={{ color: "#4F46E5" }}>Manager</span>
         </Typography.Title>
+        <Typography.Text style={{ color: "#666" }}>
+          Please sign in
+        </Typography.Text>
+
+        {/* Error message */}
+        {generalError && (
+          <Typography.Text
+            style={{
+              display: "block",
+              color: "#FF0004",
+              fontWeight: 500,
+              marginTop: 15,
+              marginBottom: 5,
+            }}
+          >
+            {generalError}
+          </Typography.Text>
+        )}
 
         {success && (
           <Typography.Text
@@ -155,43 +162,22 @@ export default function Signup() {
               display: "block",
               color: "green",
               fontWeight: 500,
-              marginBottom: 10,
-              padding: "5px",
+              marginTop: 10,
             }}
           >
-            Sign Up Successfully
+            Sign In Successfully
           </Typography.Text>
         )}
 
-        <form onSubmit={signUpHandle}>
-          <Input
-            name="fullName"
-            placeholder="Username here ..."
-            value={fullName}
-            onChange={(e) => handleChange("fullName", e.target.value)}
-            className={errors.fullName ? "input-error" : ""}
-            style={{
-              ...getInputStyle("fullName"),
-            }}
-          />
-          {errors.fullName && (
-            <Typography.Text
-              type="danger"
-              style={{ display: "block", textAlign: "left", marginBottom: 8 }}
-            >
-              {errors.fullName}
-            </Typography.Text>
-          )}
-
+        {/* Form */}
+        <form onSubmit={signInHandle} style={{ marginTop: 20 }}>
           <Input
             name="email"
-            placeholder="Email here ..."
+            placeholder="Please enter your email ..."
             value={email}
             onChange={(e) => handleChange("email", e.target.value)}
             className={errors.email ? "input-error" : ""}
-            style={{
-              ...getInputStyle("email"),
-            }}
+            style={{ ...getInputStyle("email") }}
           />
           {errors.email && (
             <Typography.Text
@@ -204,13 +190,11 @@ export default function Signup() {
 
           <Input.Password
             name="password"
-            placeholder="Password here ..."
+            placeholder="Please enter your password ..."
             value={password}
             onChange={(e) => handleChange("password", e.target.value)}
             className={errors.password ? "input-error" : ""}
-            style={{
-              ...getInputStyle("password"),
-            }}
+            style={{ ...getInputStyle("password") }}
           />
           {errors.password && (
             <Typography.Text
@@ -221,55 +205,54 @@ export default function Signup() {
             </Typography.Text>
           )}
 
-          <Input.Password
-            name="confirmPassword"
-            placeholder="Confirm password here ..."
-            value={confirmPassword}
-            onChange={(e) => handleChange("confirmPassword", e.target.value)}
-            className={errors.confirmPassword ? "input-error" : ""}
+          <div
             style={{
-              ...getInputStyle("confirmPassword"),
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginTop: 5,
+              marginBottom: 15,
             }}
-          />
-          {errors.confirmPassword && (
-            <Typography.Text
-              type="danger"
-              style={{ display: "block", textAlign: "left", marginBottom: 8 }}
+          >
+            <Checkbox
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
             >
-              {errors.confirmPassword}
+              Remember me
+            </Checkbox>
+            <Typography.Text style={{ fontSize: 13 }}>
+              Don’t have an account?{" "}
+              <a href="/signup" style={{ color: "#4F46E5" }}>
+                click here!
+              </a>
             </Typography.Text>
-          )}
+          </div>
 
           <Button
             htmlType="submit"
             type="primary"
             style={{
               width: "100%",
-              backgroundColor: "#16a34a",
-              borderColor: "#16a34a",
+              backgroundColor: "#4F46E5",
+              borderColor: "#4F46E5",
               borderRadius: 5,
               fontWeight: 500,
               height: 40,
             }}
           >
-            {loading ? <Spin /> : "Sign Up"}
+            {loading ? <Spin /> : "Sign In"}
           </Button>
         </form>
 
         <Typography.Text
           style={{
             display: "block",
-            marginTop: 15,
-            fontSize: 13,
+            marginTop: 25,
+            fontSize: 12,
+            color: "#999",
           }}
         >
-          You have account?{" "}
-          <a
-            href="/signin"
-            style={{ color: "#1677ff", textDecoration: "none" }}
-          >
-            Sign In
-          </a>
+          © 2025 - Rikkei Education
         </Typography.Text>
       </Card>
     </div>
