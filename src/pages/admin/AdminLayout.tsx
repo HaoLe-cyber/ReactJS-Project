@@ -6,17 +6,27 @@ import {
   TagsOutlined,
   LogoutOutlined,
 } from "@ant-design/icons";
-import { Outlet } from "react-router-dom";
+import { useNavigate, Outlet, useLocation } from "react-router-dom";
 
 const { Header, Sider, Content } = Layout;
 
 export default function AdminLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const handleLogout = () => {
     if (window.confirm("Are you sure you want to sign out?")) {
       localStorage.removeItem("user");
       window.location.href = "/signin";
     }
   };
+
+  // Tự động set key đang active dựa trên URL hiện tại
+  const selectedKey = location.pathname.includes("/users")
+    ? "users"
+    : location.pathname.includes("/category")
+    ? "category"
+    : "dashboard";
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
@@ -57,26 +67,26 @@ export default function AdminLayout() {
 
           <Menu
             mode="inline"
-            defaultSelectedKeys={["dashboard"]}
-            style={{
-              borderRight: "none",
-              paddingTop: 10,
-            }}
+            selectedKeys={[selectedKey]}
+            style={{ borderRight: "none", paddingTop: 10 }}
             items={[
               {
                 key: "dashboard",
                 icon: <AppstoreOutlined />,
                 label: "Dashboard",
+                onClick: () => navigate("/admin"),
               },
               {
                 key: "users",
                 icon: <UserOutlined />,
                 label: "Users",
+                onClick: () => navigate("/admin/users"),
               },
               {
                 key: "category",
                 icon: <TagsOutlined />,
                 label: "Category",
+                onClick: () => navigate("/admin/category"),
               },
             ]}
           />
@@ -130,6 +140,7 @@ export default function AdminLayout() {
             minHeight: "calc(100vh - 64px)",
           }}
         >
+          {/* ✅ Đây là chỗ hiển thị nội dung của từng route con */}
           <Outlet />
         </Content>
       </Layout>

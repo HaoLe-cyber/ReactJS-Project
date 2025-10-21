@@ -1,9 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable prefer-const */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { message } from "antd";
 import axios from "axios";
 
 export interface CategoryDTO {
+  id: string;
   name: string;
   imgUrl: string;
   status: boolean;
@@ -29,12 +31,35 @@ export const CategoryApi = {
     }
   },
 
-  create: async (data: CategoryDTO) => {
-    let result = await axios.post(`http://localhost:3000/catagories`, {
-      ...data,
-      status: true,
-    });
+  create: async (categoryData: any) => {
+    try {
+      const res = await axios.post(
+        `http://localhost:3000/categories`,
+        categoryData
+      );
+      console.log("Created Category:", res.data);
+      return res.data;
+    } catch (err: any) {
+      console.error("Create category failed:", err);
+      throw {
+        message: err.response?.data?.message || "Create category failed",
+      };
+    }
+  },
 
-    return result.data;
+  update: async (categoryData: any) => {
+    try {
+      const res = await axios.put(
+        `http://localhost:3000/categories/${categoryData.id}`,
+        categoryData
+      );
+      console.log("Updated Category:", res.data);
+      return res.data;
+    } catch (err: any) {
+      console.error("Update category failed:", err);
+      throw {
+        message: err.response?.data?.message || "Update category failed",
+      };
+    }
   },
 };
