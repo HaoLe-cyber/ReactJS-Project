@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable prefer-const */
 import { message } from "antd";
@@ -23,6 +24,15 @@ export interface SignUpDTO {
 export interface SignInDTO {
   email: string;
   password: string;
+}
+
+export interface InformationDTO {
+  id: string;
+  fullName: string;
+  email: string;
+  password: string;
+  phone: string;
+  gender: boolean;
 }
 
 export const UserApi = {
@@ -98,5 +108,22 @@ export const UserApi = {
     } catch (err) {
       throw err.message ? err : { message: "fetch users from Api failed" };
     }
+  },
+
+  getById: async (id: string) => {
+    const res = await axios.get(`http://localhost:3000/users/${id}`);
+    return res.data;
+  },
+
+  updateInfo: async (id: string, data: any) => {
+    const res = await axios.patch(`http://localhost:3000/users/${id}`, data);
+    return res.data;
+  },
+
+  updatePassword: async (id: string, newPassword: string) => {
+    const res = await axios.patch(`http://localhost:3000/users/${id}`, {
+      password: newPassword,
+    });
+    return res.data;
   },
 };

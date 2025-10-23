@@ -1,4 +1,4 @@
-import { CategoryApi } from "./core/catagory.api";
+import { CategoryApi } from "./core/category.api";
 import { CloudinaryApi } from "./core/cloudinary.api";
 import { UserApi } from "./core/user.api";
 

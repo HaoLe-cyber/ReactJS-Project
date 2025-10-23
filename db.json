@@ -2,10 +2,10 @@
   "users": [
     {
       "id": "au21",
-      "fullName": "Lê Văn Admin",
-      "email": "admin@gmail.com",
-      "password": "123456",
-      "phone": "0987654321",
+      "fullName": "Lê Văn Admin vip",
+      "email": "admin2@gmail.com",
+      "password": "1234567",
+      "phone": "0327888099",
       "gender": true,
       "status": true,
       "isAdmin": true
@@ -31,13 +31,12 @@
       "isAdmin": false
     }
   ],
-
-  "catagories": [
+  "categories": [
     {
-      "id": "a6f8",
-      "name": "Tiền đi Học",
-      "imgUrl": "Đường dẫn ảnh",
-      "status": false
+      "id": "67a7",
+      "name": "book1",
+      "imgUrl": "https://res.cloudinary.com/dusw32tsq/image/upload/v1761115054/ocdgvyredb8trizwgvk1.png",
+      "status": true
     }
   ]
 }

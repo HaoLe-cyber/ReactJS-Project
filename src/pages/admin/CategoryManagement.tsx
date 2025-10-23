@@ -14,7 +14,7 @@ import {
   Upload,
 } from "antd";
 import { SearchOutlined, UploadOutlined } from "@ant-design/icons";
-import { type CategoryDTO } from "../../apis/core/catagory.api";
+import { type CategoryDTO } from "../../apis/core/category.api";
 import { Apis } from "../../apis";
 
 const { Content } = Layout;
@@ -37,8 +37,8 @@ const CategoryManagement = () => {
     setLoading(true);
     try {
       const res = await Apis.category.getAllInfo();
-      setCategories(res.data || []);
-      setFilteredCategory(res.data || []);
+      setCategories(res || []);
+      setFilteredCategory(res || []);
     } catch (err) {
       console.error("Error fetching categories:", err);
       message.error("Failed to load categories!");
@@ -92,10 +92,8 @@ const CategoryManagement = () => {
   const handleUploadImage = async (file: File) => {
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const uploaded = await Apis.cloudinary.upload(formData);
-      setUploadedImage(uploaded.secure_url);
+      const uploadedUrl = await Apis.cloudinary.upload(file);
+      setUploadedImage(uploadedUrl);
       message.success("Upload image successfully!");
     } catch (err) {
       message.error("Upload failed!");
@@ -109,7 +107,8 @@ const CategoryManagement = () => {
       const values = await form.validateFields();
       const categoryData = {
         name: values.name,
-        image: uploadedImage,
+        imgUrl: uploadedImage,
+        status: true,
       };
 
       if (isEditMode && selectedCategory) {
@@ -135,6 +134,9 @@ const CategoryManagement = () => {
     startIndex,
     startIndex + pageSize
   );
+
+  console.log("23", categories);
+  console.log("34", filteredCategory);
 
   const columns = [
     {
@@ -170,11 +172,35 @@ const CategoryManagement = () => {
         ),
     },
     {
-      title: "Action",
+      title: "Actions",
       render: (record: CategoryDTO) => (
-        <Button type="link" onClick={() => updateCategoryItem(record)}>
-          Edit
-        </Button>
+        <div style={{ display: "flex", gap: "8px" }}>
+          <Button
+            type="primary"
+            onClick={() => updateCategoryItem(record)}
+            style={{
+              backgroundColor: "#f97316",
+              borderColor: "#f97316",
+              borderRadius: 6,
+              fontWeight: 500,
+            }}
+          >
+            Edit
+          </Button>
+
+          <Button
+            onClick={() => toggleStatus(record.id, record.status)}
+            style={{
+              backgroundColor: record.status ? "#ef4444" : "#22c55e",
+              borderColor: record.status ? "#ef4444" : "#22c55e",
+              borderRadius: 6,
+              fontWeight: 500,
+              color: "#fff",
+            }}
+          >
+            {record.status ? "Block" : "UnBlock"}
+          </Button>
+        </div>
       ),
     },
   ];
@@ -210,7 +236,7 @@ const CategoryManagement = () => {
 
           <Table
             columns={columns}
-            dataSource={currentCategories}
+            dataSource={filteredCategory}
             pagination={false}
             bordered={false}
             rowKey="id"

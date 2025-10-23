@@ -9,27 +9,22 @@ import Signin from "./pages/auth/user/Signin";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminSignin from "./pages/auth/admin/AdminSignin";
 import UsersManagement from "./pages/admin/UsersManagement";
-import CatagoryManagement from "./pages/admin/CatagoryManagement";
+import CatagoryManagement from "./pages/admin/CategoryManagement";
+import UserLayout from "./pages/auth/user/UserLayout";
+import UserInformation from "./pages/auth/user/Information";
 
 export default function RouterSetup() {
   return (
-    // <Routes>
-    //   <Route path="/" element={<Home />}></Route>
-    //   <Route path="/admin" element={<AdminLayout children={undefined} />}>
-    //     {/* <Route index element={<AdminDashboard />} /> */}
-    //     <Route path="users" element={<UsersManagement />} />
-    //     {/* <Route path="category" element={<AdminCategory />} /> */}
-    //   </Route>
-    //   <Route path="/signup" element={<Signup />}></Route>
-    //   <Route path="/signin" element={<Signin />}></Route>
-    //   <Route path="/adminsignin" element={<AdminSignin />}></Route>
-    // </Routes>
-
     <Routes>
       {/* --- user routes --- */}
       <Route path="/" element={<Home />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/signin" element={<Signin />} />
+      <Route path="/user" element={<UserLayout />}>
+        <Route path="information" element={<UserInformation />} />
+        {/* <Route path="category" element={<UserCategory />} /> */}
+        {/* <Route path="history" element={<UserHistory />} /> */}
+      </Route>
 
       {/* --- admin routes --- */}
       <Route path="/admin/signin" element={<AdminSignin />} />

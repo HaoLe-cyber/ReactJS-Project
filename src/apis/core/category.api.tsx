@@ -14,18 +14,16 @@ export interface CategoryDTO {
 export const CategoryApi = {
   getAllInfo: async () => {
     try {
-      const getAllCategoryItems = await axios.get(
-        "http://localhost:3000/catagories"
-      );
-      console.log("All items", getAllCategoryItems);
+      const res = await axios.get("http://localhost:3000/categories");
+      console.log("All items", res.data);
 
-      if (getAllCategoryItems.data.length <= 0) {
+      if (res.data.length <= 0) {
         throw {
           message: "Category List Empty",
         };
       }
 
-      return getAllCategoryItems.data;
+      return res.data;
     } catch (err) {
       throw err.message ? err : { message: "fetch items from Api failed" };
     }
