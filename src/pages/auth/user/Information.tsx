@@ -1,9 +1,19 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState } from "react";
-import { Button, Input, Modal, Form, Select, message, Typography } from "antd";
+import {
+  Button,
+  Input,
+  Modal,
+  Form,
+  Select,
+  message,
+  Typography,
+  DatePicker,
+} from "antd";
 import { Apis } from "../../../apis";
 import Title from "antd/es/skeleton/Title";
+import dayjs from "dayjs";
 
 export default function UserInformation() {
   const [user, setUser] = useState<any>({});
@@ -12,6 +22,46 @@ export default function UserInformation() {
   const [formInfo] = Form.useForm();
   const [formPassword] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const [selectedMonth, setSelectedMonth] = useState(dayjs());
+  const [balance, setBalance] = useState<number | null>(null);
+  const [budget, setBudget] = useState<number | null>(null);
+
+  useEffect(() => {
+    async function fetchBudget() {
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      const monthStr = selectedMonth.format("YYYY - MM - DD");
+      const res = await Apis.budget.getByUserAndMonth(user.id, monthStr);
+      if (res) {
+        setBudget(res.categories?.budget);
+        setBalance(res.balance);
+      } else {
+        setBudget(null);
+        setBalance(null);
+      }
+    }
+    fetchBudget();
+  }, [selectedMonth]);
+
+  async function handleSaveBudget() {
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    const monthStr = selectedMonth.format("YYYY-MM-DD");
+    const existing = await Apis.budget.getByUserAndMonth(user.id, monthStr);
+
+    const data = {
+      month: monthStr,
+      balance: budget,
+      userId: user.id,
+      categories: { budget, id: crypto.randomUUID(), categoryId: "" },
+    };
+
+    if (existing) {
+      await Apis.budget.update(existing.id, data);
+      message.success("Budget updated successfully");
+    } else {
+      await Apis.budget.create(data);
+      message.success("Budget saved successfully!");
+    }
+  }
 
   useEffect(() => {
     const localUser = JSON.parse(localStorage.getItem("user") || "{}");
@@ -84,10 +134,6 @@ export default function UserInformation() {
     }
   };
 
-  const handleSaveBudget = () => {
-    message.success("Saved monthly budget!");
-  };
-
   return (
     <div
       style={{
@@ -98,6 +144,107 @@ export default function UserInformation() {
         margin: "0 auto",
       }}
     >
+      {/* ====== PHẦN 1: QUẢN LÝ TÀI CHÍNH CÁ NHÂN ====== */}
+      <div style={{ textAlign: "center", marginBottom: 40 }}>
+        {/* --- Banner kiểm soát chi tiêu --- */}
+        <div
+          style={{
+            backgroundColor: "#4F46E5",
+            color: "#fff",
+            padding: "14px 0",
+            borderRadius: 8,
+            boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
+            width: "80%",
+            margin: "0 auto 20px",
+          }}
+        >
+          💸 Kiểm soát chi tiêu thông minh <br />
+          <span style={{ fontSize: 13 }}>
+            Theo dõi ngân sách và thu chi hàng tháng dễ dàng
+          </span>
+        </div>
+
+        {/* --- Tiêu đề chính --- */}
+        <Title level={4} style={{ color: "#1E1E1E" }}>
+          📊 Quản Lý Tài Chính Cá Nhân
+        </Title>
+
+        {/* --- Hiển thị số tiền còn lại --- */}
+        <div
+          style={{
+            backgroundColor: "#F8F8F8",
+            borderRadius: 8,
+            padding: 10,
+            margin: "20px auto",
+            width: "60%",
+          }}
+        >
+          <p style={{ marginBottom: 0, color: "#16a34a", fontWeight: 500 }}>
+            Số tiền còn lại:{" "}
+            <span style={{ color: "#16a34a" }}>
+              {balance ? balance.toLocaleString() : "0"} VND
+            </span>
+          </p>
+        </div>
+
+        {/* --- Chọn tháng --- */}
+        <div
+          style={{
+            backgroundColor: "#F8F8F8",
+            borderRadius: 8,
+            padding: "14px 20px",
+            margin: "0 auto 15px",
+            width: "60%",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: 10,
+          }}
+        >
+          <span role="img" aria-label="calendar">
+            🗓️
+          </span>
+          <span>Chọn tháng:</span>
+          <DatePicker
+            picker="month"
+            value={selectedMonth}
+            onChange={(value) => setSelectedMonth(value || dayjs())}
+            style={{ width: 200 }}
+          />
+        </div>
+
+        {/* --- Ngân sách tháng --- */}
+        <div
+          style={{
+            backgroundColor: "#F8F8F8",
+            borderRadius: 8,
+            padding: "14px 20px",
+            margin: "0 auto",
+            width: "60%",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: 10,
+          }}
+        >
+          <span role="img" aria-label="money">
+            💰
+          </span>
+          <span>Ngân sách tháng:</span>
+          <Input
+            type="number"
+            placeholder="VD: 5000000"
+            value={budget ?? ""}
+            onChange={(e) => setBudget(Number(e.target.value))}
+            style={{ width: 150 }}
+          />
+          <Button type="primary" onClick={handleSaveBudget}>
+            Lưu
+          </Button>
+        </div>
+      </div>
+
+      {/* ====== PHẦN 2: QUẢN LÝ THÔNG TIN CÁ NHÂN ====== */}
       <Title level={4} style={{ textAlign: "center", marginBottom: 24 }}>
         Quản Lý Thông Tin Cá Nhân
       </Title>

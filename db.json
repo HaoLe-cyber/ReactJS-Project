@@ -38,5 +38,29 @@
       "imgUrl": "https://res.cloudinary.com/dusw32tsq/image/upload/v1761115054/ocdgvyredb8trizwgvk1.png",
       "status": true
     }
+  ],
+  "MonthlyCategories": [
+    {
+      "id": "mmmm",
+      "month": "2025-09-30",
+      "balance": 30000,
+      "userId": "a9f0",
+      "categories": {
+        "id": "llll",
+        "categoryId": "67a7",
+        "budget": 20000
+      }
+    },
+    {
+      "id": "b3ae",
+      "month": "2025-10-24",
+      "balance": 2000000,
+      "userId": "au21",
+      "categories": {
+        "budget": 2000000,
+        "id": "3766a8cd-092d-4dca-a63f-6e888bbd5a7a",
+        "categoryId": ""
+      }
+    }
   ]
 }
