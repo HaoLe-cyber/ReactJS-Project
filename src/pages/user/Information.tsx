@@ -11,7 +11,7 @@ import {
   Typography,
   DatePicker,
 } from "antd";
-import { Apis } from "../../../apis";
+import { Apis } from "../../apis";
 import Title from "antd/es/skeleton/Title";
 import dayjs from "dayjs";
 

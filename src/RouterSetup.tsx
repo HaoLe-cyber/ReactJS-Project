@@ -10,8 +10,9 @@ import AdminLayout from "./pages/admin/AdminLayout";
 import AdminSignin from "./pages/auth/admin/AdminSignin";
 import UsersManagement from "./pages/admin/UsersManagement";
 import CatagoryManagement from "./pages/admin/CategoryManagement";
-import UserLayout from "./pages/auth/user/UserLayout";
-import UserInformation from "./pages/auth/user/Information";
+import UserLayout from "./pages/user/UserLayout";
+import UserInformation from "./pages/user/Information";
+import UserMonthlyCategory from "./pages/user/Category";
 
 export default function RouterSetup() {
   return (
@@ -22,7 +23,7 @@ export default function RouterSetup() {
       <Route path="/signin" element={<Signin />} />
       <Route path="/user" element={<UserLayout />}>
         <Route path="information" element={<UserInformation />} />
-        {/* <Route path="category" element={<UserCategory />} /> */}
+        <Route path="category" element={<UserMonthlyCategory />} />
         {/* <Route path="history" element={<UserHistory />} /> */}
       </Route>
 
