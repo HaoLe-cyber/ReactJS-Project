@@ -42,6 +42,17 @@ export default function UserInformation() {
     fetchBudget();
   }, [selectedMonth]);
 
+  useEffect(() => {
+    function checkLoggedUser() {
+      const user = JSON.parse(localStorage.getItem("user"));
+
+      if (!user) {
+        window.location.href = "/signin";
+      }
+    }
+    checkLoggedUser();
+  }, []);
+
   async function handleSaveBudget() {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     const monthStr = selectedMonth.format("YYYY-MM-DD");

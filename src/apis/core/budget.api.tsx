@@ -77,4 +77,53 @@ export const BudgetApi = {
 
     return res.data;
   },
+
+  // Lấy danh sách giao dịch (transactions) theo userId và tháng
+  getTransactionsByUserAndMonth: async (userId: string, month: string) => {
+    const res = await axios.get(
+      `http://localhost:3000/transactions?userId=${userId}&month=${month}`
+    );
+    return res.data || [];
+  },
+
+  // Thêm một giao dịch mới
+  addTransaction: async (data: any) => {
+    const res = await axios.post(`http://localhost:3000/transactions`, data);
+    return res.data;
+  },
+
+  // === 💰 TÍNH TOÁN NGÂN SÁCH CÒN LẠI ===
+  calculateRemainingBudget: async (userId: string, month: string) => {
+    const [monthlyRes, transRes] = await Promise.all([
+      axios.get(
+        `http://localhost:3000/MonthlyCategories?userId=${userId}&month=${month}`
+      ),
+      axios.get(
+        `http://localhost:3000/transactions?userId=${userId}&month=${month}`
+      ),
+    ]);
+
+    if (!monthlyRes.data.length) return 0;
+    const monthly = monthlyRes.data[0];
+    const transactions = transRes.data;
+
+    // Tổng chi tiêu từng danh mục
+    const spentByCategory: Record<string, number> = {};
+    transactions.forEach((t: any) => {
+      if (!spentByCategory[t.categoryId]) spentByCategory[t.categoryId] = 0;
+      spentByCategory[t.categoryId] += Number(t.amount);
+    });
+
+    // Tổng ngân sách - tổng chi tiêu
+    const totalBudget = monthly.categories.reduce(
+      (sum: number, c: any) => sum + c.budget,
+      0
+    );
+    const totalSpent = Object.values(spentByCategory).reduce(
+      (sum: number, value: any) => sum + value,
+      0
+    );
+
+    return totalBudget - totalSpent;
+  },
 };

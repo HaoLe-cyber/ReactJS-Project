@@ -13,6 +13,7 @@ const { Header, Sider, Content } = Layout;
 
 export default function UserLayout() {
   const navigate = useNavigate();
+  const user = JSON.parse(localStorage.getItem("user"));
 
   const handleMenuClick = (e: any) => {
     if (e.key === "information") navigate("/user/information");
@@ -147,7 +148,7 @@ export default function UserLayout() {
               style={{ backgroundColor: "#fff", color: "#4F46E5" }}
             />
             <Typography.Text style={{ color: "#fff" }}>
-              Tài khoản
+              {user.fullName}
             </Typography.Text>
           </div>
         </Header>

@@ -13,6 +13,17 @@ export default function UsersManagement() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    function checkLoggedUser() {
+      const user = JSON.parse(localStorage.getItem("user"));
+
+      if (!user) {
+        window.location.href = "/signin";
+      }
+    }
+    checkLoggedUser();
+  }, []);
+
+  useEffect(() => {
     async function fetchUsers() {
       setLoading(true);
       try {

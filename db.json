@@ -50,6 +50,16 @@
       { "id": "bbbb", "categoryId": "68a7", "budget": 50000 }
     ]
   }
-]
+  ],
+  "transactions" : [
+    {
+      "id": "oooo",
+      "createDate": "2025-20-10",
+      "total": 150000,
+      "description": "Tiền đi chơi",
+      "categoryId": "67a7",
+      "MonthlyCategoryId": "mmmm"
+    }
+  ]
 
 }

@@ -1,6 +1,6 @@
 import React from "react";
 import { Route, Routes } from "react-router";
-import Home from "./pages/home/Home";
+// import Home from "./pages/home/Home";
 
 import Signup from "./pages/auth/user/Signup";
 import Signin from "./pages/auth/user/Signin";
@@ -13,18 +13,21 @@ import CatagoryManagement from "./pages/admin/CategoryManagement";
 import UserLayout from "./pages/user/UserLayout";
 import UserInformation from "./pages/user/Information";
 import UserMonthlyCategory from "./pages/user/Category";
+import UserHistory from "./pages/user/History";
 
 export default function RouterSetup() {
   return (
     <Routes>
       {/* --- user routes --- */}
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<UserLayout />}>
+        <Route path="/" element={<UserInformation />} />
+      </Route>
       <Route path="/signup" element={<Signup />} />
       <Route path="/signin" element={<Signin />} />
       <Route path="/user" element={<UserLayout />}>
         <Route path="information" element={<UserInformation />} />
         <Route path="category" element={<UserMonthlyCategory />} />
-        {/* <Route path="history" element={<UserHistory />} /> */}
+        <Route path="history" element={<UserHistory />} />
       </Route>
 
       {/* --- admin routes --- */}
