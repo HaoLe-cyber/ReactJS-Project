@@ -12,7 +12,7 @@ import {
   DatePicker,
 } from "antd";
 import { Apis } from "../../apis";
-import Title from "antd/es/skeleton/Title";
+import Title from "antd/es/typography/Title";
 import dayjs from "dayjs";
 
 export default function UserInformation() {
@@ -29,16 +29,25 @@ export default function UserInformation() {
   useEffect(() => {
     async function fetchBudget() {
       const user = JSON.parse(localStorage.getItem("user") || "{}");
-      const monthStr = selectedMonth.format("YYYY - MM - DD");
+      if (!user?.id) return;
+
+      const monthStr = selectedMonth.format("YYYY-MM-DD");
       const res = await Apis.budget.getByUserAndMonth(user.id, monthStr);
-      if (res) {
-        setBudget(res.categories?.budget);
-        setBalance(res.balance);
+
+      if (res && Array.isArray(res.categories)) {
+        const totalBudget = res.categories.reduce(
+          (sum: number, c: any) => sum + (c.budget || 0),
+          0
+        );
+
+        setBudget(totalBudget);
+        setBalance(res.balance ?? totalBudget);
       } else {
         setBudget(null);
         setBalance(null);
       }
     }
+
     fetchBudget();
   }, [selectedMonth]);
 
@@ -60,9 +69,9 @@ export default function UserInformation() {
 
     const data = {
       month: monthStr,
-      balance: budget,
+      balance: budget || 0,
       userId: user.id,
-      categories: { budget, id: crypto.randomUUID(), categoryId: "" },
+      categories: [],
     };
 
     if (existing) {
@@ -146,15 +155,7 @@ export default function UserInformation() {
   };
 
   return (
-    <div
-      style={{
-        padding: 24,
-        background: "#fff",
-        borderRadius: 8,
-        width: "80%",
-        margin: "0 auto",
-      }}
-    >
+    <div>
       {/* ====== PHẦN 1: QUẢN LÝ TÀI CHÍNH CÁ NHÂN ====== */}
       <div style={{ textAlign: "center", marginBottom: 40 }}>
         {/* --- Banner kiểm soát chi tiêu --- */}
@@ -165,7 +166,7 @@ export default function UserInformation() {
             padding: "14px 0",
             borderRadius: 8,
             boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
-            width: "80%",
+            width: "70%",
             margin: "0 auto 20px",
           }}
         >
@@ -175,7 +176,6 @@ export default function UserInformation() {
           </span>
         </div>
 
-        {/* --- Tiêu đề chính --- */}
         <Title level={4} style={{ color: "#1E1E1E" }}>
           📊 Quản Lý Tài Chính Cá Nhân
         </Title>
@@ -183,11 +183,11 @@ export default function UserInformation() {
         {/* --- Hiển thị số tiền còn lại --- */}
         <div
           style={{
-            backgroundColor: "#F8F8F8",
+            backgroundColor: "#fff",
             borderRadius: 8,
             padding: 10,
             margin: "20px auto",
-            width: "60%",
+            width: "70%",
           }}
         >
           <p style={{ marginBottom: 0, color: "#16a34a", fontWeight: 500 }}>
@@ -201,11 +201,11 @@ export default function UserInformation() {
         {/* --- Chọn tháng --- */}
         <div
           style={{
-            backgroundColor: "#F8F8F8",
+            backgroundColor: "#fff",
             borderRadius: 8,
             padding: "14px 20px",
             margin: "0 auto 15px",
-            width: "60%",
+            width: "70%",
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
@@ -217,7 +217,7 @@ export default function UserInformation() {
           </span>
           <span>Chọn tháng:</span>
           <DatePicker
-            picker="month"
+            picker="date"
             value={selectedMonth}
             onChange={(value) => setSelectedMonth(value || dayjs())}
             style={{ width: 200 }}
@@ -227,11 +227,11 @@ export default function UserInformation() {
         {/* --- Ngân sách tháng --- */}
         <div
           style={{
-            backgroundColor: "#F8F8F8",
+            backgroundColor: "#fff",
             borderRadius: 8,
             padding: "14px 20px",
             margin: "0 auto",
-            width: "60%",
+            width: "70%",
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
@@ -256,12 +256,21 @@ export default function UserInformation() {
       </div>
 
       {/* ====== PHẦN 2: QUẢN LÝ THÔNG TIN CÁ NHÂN ====== */}
-      <Title level={4} style={{ textAlign: "center", marginBottom: 24 }}>
+      <Title
+        level={4}
+        style={{ textAlign: "center", marginBottom: 24, color: "#4F46E5" }}
+      >
         Quản Lý Thông Tin Cá Nhân
       </Title>
 
       <div
-        style={{ display: "flex", justifyContent: "space-between", gap: 20 }}
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          gap: 20,
+          width: "70%",
+          margin: "0 auto",
+        }}
       >
         <div style={{ flex: 1 }}>
           <label>Name</label>
@@ -283,8 +292,8 @@ export default function UserInformation() {
 
       <div style={{ textAlign: "center", marginTop: 20 }}>
         <Button
-          type="primary"
-          style={{ marginRight: 10 }}
+          type="default"
+          style={{ marginRight: 10, borderColor: "#4F46E5", color: "#4F46E5" }}
           onClick={handleEditInfo}
         >
           Change Information

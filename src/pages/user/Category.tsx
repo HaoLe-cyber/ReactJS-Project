@@ -2,10 +2,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react-hooks/exhaustive-deps */
 import { Button, DatePicker, Input, message, Select, Table } from "antd";
-import Title from "antd/es/skeleton/Title";
+import Title from "antd/es/typography/Title";
 import dayjs, { Dayjs } from "dayjs";
 import { useEffect, useState } from "react";
 import { Apis } from "../../apis";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faBriefcase, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 
 export default function UserMonthlyCategory() {
   const [user, setUser] = useState<any>(null);
@@ -17,6 +19,18 @@ export default function UserMonthlyCategory() {
   const [balance, setBalance] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const data = await Apis.category.getAllInfo();
+        setCategories(data);
+      } catch (err) {
+        console.error("Failed to load categories:", err);
+      }
+    };
+    fetchCategories();
+  }, []);
+
   const fetchMonthlyData = async () => {
     if (!user) return;
     setLoading(true);
@@ -24,8 +38,12 @@ export default function UserMonthlyCategory() {
     const selectedMonth = month.format("YYYY-MM-DD");
 
     try {
-      const res = await Apis.budget.getByUserAndMonth(user.id, selectedMonth);
+      const res = await Apis.budget.getByUserAndMonth(
+        user.id,
+        month.format("YYYY-MM-DD")
+      );
       setMonthlyData(res);
+      setBalance(res?.balance || 0);
     } catch (err) {
       console.error("Error fetching budget:", err);
     } finally {
@@ -46,14 +64,16 @@ export default function UserMonthlyCategory() {
       };
 
       if (!monthlyData) {
+        // Tạo mới nếu chưa có dữ liệu cho tháng
         await Apis.budget.create({
           id: crypto.randomUUID(),
           userId: user.id,
           month: selectedMonth,
-          balance: budget,
+          balance: budget, // chỉ set balance = ngân sách khởi đầu
           categories: [newCategory],
         });
       } else {
+        // Nếu tháng đã tồn tại → chỉ thêm danh mục, không đổi balance
         await Apis.budget.addCategoryToMonth(monthlyData.id, newCategory);
       }
 
@@ -70,11 +90,22 @@ export default function UserMonthlyCategory() {
     newBudget: number
   ) => {
     try {
+      // Tìm danh mục cũ để tính phần chênh lệch
+      const oldCategory = monthlyData.categories.find(
+        (c: any) => c.id === categoryId
+      );
+      const diff = newBudget - (oldCategory?.budget || 0);
+
+      // Cập nhật ngân sách
       await Apis.budget.updateCategoryBudget(
         monthlyData.id,
         categoryId,
         newBudget
       );
+
+      // Cập nhật lại balance dựa trên phần chênh lệch
+      await Apis.budget.updateBalanceAfterTransaction(monthlyData.id, -diff);
+
       message.success("Updated budget successfully!");
       fetchMonthlyData();
     } catch (err) {
@@ -108,15 +139,7 @@ export default function UserMonthlyCategory() {
   }, [user, month]);
 
   return (
-    <div
-      style={{
-        padding: 24,
-        background: "#fff",
-        borderRadius: 8,
-        width: "80%",
-        margin: "0 auto",
-      }}
-    >
+    <div>
       {/* ====== PHẦN 1: QUẢN LÝ TÀI CHÍNH CÁ NHÂN ====== */}
       <div style={{ textAlign: "center", marginBottom: 40 }}>
         {/* --- Banner kiểm soát chi tiêu --- */}
@@ -127,7 +150,7 @@ export default function UserMonthlyCategory() {
             padding: "14px 0",
             borderRadius: 8,
             boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
-            width: "80%",
+            width: "70%",
             margin: "0 auto 20px",
           }}
         >
@@ -145,11 +168,11 @@ export default function UserMonthlyCategory() {
         {/* --- Hiển thị số tiền còn lại --- */}
         <div
           style={{
-            backgroundColor: "#F8F8F8",
+            backgroundColor: "#fff",
             borderRadius: 8,
             padding: 10,
             margin: "20px auto",
-            width: "60%",
+            width: "70%",
           }}
         >
           <p style={{ marginBottom: 0, color: "#16a34a", fontWeight: 500 }}>
@@ -163,11 +186,11 @@ export default function UserMonthlyCategory() {
         {/* --- Chọn tháng --- */}
         <div
           style={{
-            backgroundColor: "#F8F8F8",
+            backgroundColor: "#fff",
             borderRadius: 8,
             padding: "14px 20px",
             margin: "0 auto 15px",
-            width: "60%",
+            width: "70%",
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
@@ -179,70 +202,18 @@ export default function UserMonthlyCategory() {
           </span>
           <span>Chọn tháng:</span>
           <DatePicker
-            picker="month"
+            picker="date"
             value={month}
             onChange={(value) => setMonth(value || dayjs())}
             style={{ width: 200 }}
           />
         </div>
       </div>
-      {/* --- Form tạo danh mục chi tiêu --- */}
-      <div
-        style={{
-          backgroundColor: "#f9f9f9",
-          borderRadius: 10,
-          padding: 24,
-          width: "70%",
-          margin: "0 auto 30px",
-          boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
-        }}
-      >
-        <Title level={5} style={{ textAlign: "center", color: "#1E1E1E" }}>
-          ➕ Thêm Danh Mục Chi Tiêu
-        </Title>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 16,
-            marginTop: 20,
-          }}
-        >
-          {/* Chọn danh mục */}
-          <Select
-            placeholder="Chọn danh mục"
-            value={selectedCategory || undefined}
-            onChange={(value) => setSelectedCategory(value)}
-            style={{ width: 220 }}
-          >
-            {categories.map((cate) => (
-              <Select.Option key={cate.id} value={cate.id}>
-                {cate.name}
-              </Select.Option>
-            ))}
-          </Select>
-
-          {/* Nhập ngân sách */}
-          <Input
-            type="number"
-            placeholder="Nhập ngân sách (VND)"
-            value={budget}
-            onChange={(e) => setBudget(Number(e.target.value))}
-            style={{ width: 200 }}
-          />
-
-          <Button type="primary" onClick={handleAddCategory}>
-            Thêm
-          </Button>
-        </div>
-      </div>
 
       {/* --- Bảng hiển thị danh mục đã tạo --- */}
       <div
         style={{
-          width: "80%",
+          width: "70%",
           margin: "0 auto",
           backgroundColor: "#fff",
           borderRadius: 8,
@@ -251,11 +222,59 @@ export default function UserMonthlyCategory() {
         }}
       >
         <Title level={5} style={{ marginBottom: 16 }}>
-          📚 Danh Mục Chi Tiêu Của Tháng
+          <FontAwesomeIcon icon={faBriefcase} /> Quản lý danh mục (Theo tháng)
         </Title>
 
+        <div
+          style={{
+            backgroundColor: "#fff",
+            // padding: 24,
+            width: "100%",
+            margin: "0 auto 30px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "left",
+              justifyContent: "left",
+              gap: 20,
+              marginTop: 20,
+            }}
+          >
+            {/* Chọn danh mục */}
+            <Select
+              placeholder="Chọn danh mục"
+              value={selectedCategory || undefined}
+              onChange={(value) => setSelectedCategory(value)}
+              style={{ width: 320 }}
+            >
+              {categories.map((cate) => (
+                <Select.Option key={cate.id} value={cate.id}>
+                  {cate.name}
+                </Select.Option>
+              ))}
+            </Select>
+
+            {/* Nhập ngân sách */}
+            <Input
+              type="number"
+              placeholder="Nhập ngân sách (VND)"
+              value={budget}
+              onChange={(e) => setBudget(Number(e.target.value))}
+              style={{ width: 300 }}
+            />
+
+            <Button type="primary" onClick={handleAddCategory}>
+              Thêm danh mục
+            </Button>
+          </div>
+        </div>
+
         <Table
-          dataSource={monthlyData?.categories || []}
+          dataSource={
+            Array.isArray(monthlyData?.categories) ? monthlyData.categories : []
+          }
           pagination={false}
           rowKey="id"
           bordered
@@ -270,7 +289,7 @@ export default function UserMonthlyCategory() {
           <Table.Column
             title="Ngân sách (VND)"
             dataIndex="budget"
-            render={(value) => value.toLocaleString()}
+            render={(value) => (value ? value.toLocaleString() : "0")}
           />
           <Table.Column
             title="Thao tác"
@@ -278,18 +297,10 @@ export default function UserMonthlyCategory() {
               <>
                 <Button
                   type="link"
-                  onClick={() =>
-                    handleUpdateCategoryBudget(record.id, record.budget + 50000)
-                  }
-                >
-                  +50K
-                </Button>
-                <Button
-                  type="link"
                   danger
                   onClick={() => handleDeleteCategory(record.id)}
                 >
-                  Xóa
+                  <FontAwesomeIcon icon={faTrashCan} />
                 </Button>
               </>
             )}

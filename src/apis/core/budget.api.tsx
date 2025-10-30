@@ -61,6 +61,18 @@ export const BudgetApi = {
     return res.data;
   },
 
+  updateBalanceAfterTransaction: async (monthId: string, spent: number) => {
+    const { data } = await axios.get(
+      `http://localhost:3000/MonthlyCategories/${monthId}`
+    );
+    const newBalance = data.balance - spent;
+    const res = await axios.patch(
+      `http://localhost:3000/MonthlyCategories/${monthId}`,
+      { balance: newBalance }
+    );
+    return res.data;
+  },
+
   // xóa 1 danh mục chi tiêu khỏi tháng
   removeCategoryFromMonth: async (monthId: string, categoryId: string) => {
     const { data } = await axios.get(
@@ -88,8 +100,26 @@ export const BudgetApi = {
 
   // Thêm một giao dịch mới
   addTransaction: async (data: any) => {
-    const res = await axios.post(`http://localhost:3000/transactions`, data);
-    return res.data;
+    try {
+      const res = await axios.post(`http://localhost:3000/transactions`, data);
+      return res.data;
+    } catch (err) {
+      console.error("Add transaction failed:", err);
+      throw err;
+    }
+  },
+
+  // Xóa transaction
+  deleteTransaction: async (id: string) => {
+    try {
+      const res = await axios.delete(
+        `http://localhost:3000/transactions/${id}`
+      );
+      return res.data;
+    } catch (err) {
+      console.error("Delete transaction failed:", err);
+      throw err;
+    }
   },
 
   // === 💰 TÍNH TOÁN NGÂN SÁCH CÒN LẠI ===
@@ -125,5 +155,16 @@ export const BudgetApi = {
     );
 
     return totalBudget - totalSpent;
+  },
+
+  // Apis dùng cho trang AdminDashboard
+  getAll: async () => {
+    const res = await axios.get("http://localhost:3000/MonthlyCategories");
+    return res.data || [];
+  },
+
+  getAllTransactions: async () => {
+    const res = await axios.get("http://localhost:3000/transactions");
+    return res.data || [];
   },
 };

@@ -8,11 +8,7 @@ const userSlice = createSlice({
         data: null,
         loading: false
     },
-    reducers: {
-        // setData: () => {
-
-        // }
-    }
+    reducers: {}
 })
 
 export const userReducer = userSlice.reducer

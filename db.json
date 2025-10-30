@@ -15,7 +15,7 @@
       "fullName": "Lê Hào",
       "email": "test1@gmail.com",
       "password": "123456",
-      "phone": "00000000001",
+      "phone": "0987654321",
       "gender": true,
       "status": true,
       "isAdmin": false
@@ -37,29 +37,100 @@
       "name": "book1",
       "imgUrl": "https://res.cloudinary.com/dusw32tsq/image/upload/v1761115054/ocdgvyredb8trizwgvk1.png",
       "status": true
+    },
+    {
+      "id": "92b3",
+      "name": "Tiền đi chơi",
+      "imgUrl": "https://res.cloudinary.com/dusw32tsq/image/upload/v1761611957/rslx5mm5zn9ljgm1zzmf.jpg",
+      "status": true
     }
   ],
   "MonthlyCategories": [
-  {
-    "id": "mmmm",
-    "month": "2025-09-30",
-    "balance": 30000,
-    "userId": "a9f0",
-    "categories": [
-      { "id": "llll", "categoryId": "67a7", "budget": 20000 },
-      { "id": "bbbb", "categoryId": "68a7", "budget": 50000 }
-    ]
-  }
-  ],
-  "transactions" : [
     {
-      "id": "oooo",
-      "createDate": "2025-20-10",
-      "total": 150000,
-      "description": "Tiền đi chơi",
-      "categoryId": "67a7",
-      "MonthlyCategoryId": "mmmm"
+      "id": "45499ae6-3d7c-41e1-96bd-97b2a77d7d11",
+      "userId": "5a1c",
+      "month": "2025-10-28",
+      "balance": 350000,
+      "categories": [
+        {
+          "id": "82c4f580-f3e0-40a5-8fbd-01dc43c1f2ed",
+          "categoryId": "67a7",
+          "budget": 250000
+        },
+        {
+          "id": "3b632d8e-08d9-4798-8a2d-e350cab5b034",
+          "categoryId": "92b3",
+          "budget": 100000
+        }
+      ]
+    },
+    {
+      "id": "31d6",
+      "month": "2025-11-29",
+      "balance": 700000,
+      "userId": "5a1c",
+      "categories": [
+        {
+          "id": "1d1e2f8f-010b-4a0d-9c7a-963931382fa6",
+          "categoryId": "92b3",
+          "budget": 400000
+        }
+      ]
+    },
+    {
+      "id": "e68dd3df-2301-4d7f-92af-5896e208c271",
+      "userId": "5a1c",
+      "month": "2025-10-29",
+      "balance": 500000,
+      "categories": [
+        {
+          "id": "29946886-d18b-484b-b93a-4199ec996400",
+          "categoryId": "92b3",
+          "budget": 500000
+        }
+      ]
+    },
+    {
+      "id": "804b",
+      "month": "2025-07-29",
+      "balance": 700000,
+      "userId": "5a1c",
+      "categories": [
+        {
+          "id": "dcf47f67-c8b3-44b5-a1e6-d744bc9534f2",
+          "categoryId": "92b3",
+          "budget": 600000
+        }
+      ]
+    }
+  ],
+  "transactions": [
+    {
+      "id": "2f130a97-087e-4686-b9ae-edbd06bcdbe1",
+      "userId": "5a1c",
+      "month": "2025-11-29",
+      "categoryId": "1d1e2f8f-010b-4a0d-9c7a-963931382fa6",
+      "amount": 300000,
+      "note": "tiền đi sinh nhật",
+      "date": "2025-10-29 07:41:49"
+    },
+    {
+      "id": "8b139c16-04c6-466b-acd3-5a70d307baf8",
+      "userId": "5a1c",
+      "month": "2025-07-29",
+      "categoryId": "dcf47f67-c8b3-44b5-a1e6-d744bc9534f2",
+      "amount": 300000,
+      "note": "a1",
+      "date": "2025-10-29 08:00:29"
+    },
+    {
+      "id": "604ee9d5-6eae-4c9a-a980-c070f7c1faab",
+      "userId": "5a1c",
+      "month": "2025-07-29",
+      "categoryId": "dcf47f67-c8b3-44b5-a1e6-d744bc9534f2",
+      "amount": 200000,
+      "note": "da",
+      "date": "2025-10-29 08:42:03"
     }
   ]
-
 }

@@ -1,10 +1,14 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, DatePicker, Input, message, Select, Table } from "antd";
 import Title from "antd/es/typography/Title";
 import dayjs from "dayjs";
 import { Apis } from "../../apis";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faTrashCan } from "@fortawesome/free-regular-svg-icons";
+import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 
 export default function UserHistory() {
   const [categories, setCategories] = useState<any[]>([
@@ -18,8 +22,26 @@ export default function UserHistory() {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [amount, setAmount] = useState<number>(0);
+  const [searchText, setSearchText] = useState("");
+  const [filteredTransactions, setFilteredTransactions] = useState<any[]>([]);
   const [note, setNote] = useState<string>("");
   const [showAlert, setShowAlert] = useState(false);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) setUser(JSON.parse(storedUser));
+  }, []);
+
+  useEffect(() => {
+    if (user) fetchData();
+  }, [user, month]);
+
+  useEffect(() => {
+    Apis.category
+      .getAllInfo()
+      .then((data) => setCategories(data))
+      .catch(() => message.error("Lấy danh mục thất bại"));
+  }, []);
 
   const fetchData = async () => {
     if (!user) return;
@@ -55,33 +77,91 @@ export default function UserHistory() {
         note,
         date: dayjs().format("YYYY-MM-DD HH:mm:ss"),
       };
+
+      // Ghi giao dịch mới
       await Apis.budget.addTransaction(newTransaction);
-      message.success("Thêm chi tiêu thành công!");
-      fetchData();
-      // Kiểm tra cảnh báo
+
+      // Cập nhật lại balance (trừ đi phần đã chi)
+      await Apis.budget.updateBalanceAfterTransaction(monthlyData.id, amount);
+
+      // Lấy lại dữ liệu giao dịch sau khi thêm
+      const updatedTransactions =
+        await Apis.budget.getTransactionsByUserAndMonth(
+          user.id,
+          month.format("YYYY-MM-DD")
+        );
+
+      // Tính tổng chi tiêu của danh mục vừa thêm
+      const totalSpentForCategory = updatedTransactions
+        .filter((t: any) => t.categoryId === selectedCategory)
+        .reduce((sum: number, t: any) => sum + Number(t.amount), 0);
+
+      // Tìm thông tin danh mục
       const selectedCat = monthlyData?.categories.find(
-        (c) => c.id === selectedCategory
+        (c: any) => c.id === selectedCategory
       );
-      if (selectedCat && amount > selectedCat.budget) {
+
+      // Kiểm tra nếu tổng chi tiêu vượt ngân sách
+      if (selectedCat && totalSpentForCategory > selectedCat.budget) {
         setShowAlert(true);
         setTimeout(() => setShowAlert(false), 4000);
       }
+
+      message.success("Thêm chi tiêu thành công!");
+      fetchData();
     } catch (err) {
       console.error(err);
       message.error("Thêm chi tiêu thất bại!");
     }
   };
 
-  const handleDeleteTransaction = (id: string) => {
-    setTransactions((prev) => prev.filter((t) => t.id !== id));
-    message.success("Đã xóa giao dịch!");
+  const handleDeleteTransaction = async (id: string) => {
+    try {
+      // Lấy thông tin giao dịch bị xóa
+      const deletedTransaction = transactions.find((t) => t.id === id);
+      if (!deletedTransaction) {
+        message.error("Không tìm thấy giao dịch để xóa!");
+        return;
+      }
+      await Apis.budget.deleteTransaction(id);
+
+      // Cộng lại số tiền vừa xóa vào balance
+      await Apis.budget.updateBalanceAfterTransaction(
+        monthlyData.id,
+        -deletedTransaction.amount
+      );
+      message.success("Đã xóa giao dịch và hoàn tiền!");
+      fetchData();
+    } catch (err) {
+      console.error(err);
+      message.error("Xóa giao dịch thất bại!");
+    }
+  };
+
+  const handleSort = (order: "asc" | "desc") => {
+    const sorted = [...transactions].sort((a, b) =>
+      order === "asc" ? a.amount - b.amount : b.amount - a.amount
+    );
+    setFilteredTransactions(sorted);
+  };
+
+  const handleSearch = () => {
+    if (!searchText.trim()) {
+      setFilteredTransactions(transactions);
+      return;
+    }
+
+    const filtered = transactions.filter((t) =>
+      t.note?.toLowerCase().includes(searchText.toLowerCase())
+    );
+    setFilteredTransactions(filtered);
   };
 
   return (
     <div
       style={{
         padding: 24,
-        background: "#fff",
+
         borderRadius: 8,
         width: "80%",
         margin: "0 auto",
@@ -113,11 +193,11 @@ export default function UserHistory() {
 
         <div
           style={{
-            backgroundColor: "#F8F8F8",
+            backgroundColor: "#fff",
             borderRadius: 8,
             padding: 10,
             margin: "20px auto",
-            width: "60%",
+            width: "80%",
           }}
         >
           <p style={{ marginBottom: 0, color: "#16a34a", fontWeight: 500 }}>
@@ -133,11 +213,11 @@ export default function UserHistory() {
 
         <div
           style={{
-            backgroundColor: "#F8F8F8",
+            backgroundColor: "#fff",
             borderRadius: 8,
             padding: "14px 20px",
             margin: "0 auto 15px",
-            width: "60%",
+            width: "80%",
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
@@ -149,37 +229,25 @@ export default function UserHistory() {
           </span>
           <span>Chọn tháng:</span>
           <DatePicker
-            picker="month"
+            picker="date"
             value={month}
             onChange={(value) => setMonth(value || dayjs())}
             style={{ width: 200 }}
           />
         </div>
-      </div>
-
-      {/* ====== PHẦN 2: LỊCH SỬ GIAO DỊCH ====== */}
-      <div
-        style={{
-          backgroundColor: "#fff",
-          borderRadius: 10,
-          padding: 24,
-          width: "90%",
-          margin: "0 auto 40px",
-          boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
-        }}
-      >
-        <Title level={5} style={{ marginBottom: 20 }}>
-          🧾 Lịch Sử Giao Dịch (Theo Tháng)
-        </Title>
 
         {/* --- Form thêm giao dịch --- */}
         <div
           style={{
+            backgroundColor: "#fff",
+            borderRadius: 8,
+            padding: "14px 20px",
+            margin: "0 auto 15px",
+            width: "80%",
             display: "flex",
-            alignItems: "center",
             justifyContent: "center",
-            gap: 12,
-            marginBottom: 20,
+            alignItems: "center",
+            gap: 10,
           }}
         >
           <Input
@@ -196,11 +264,14 @@ export default function UserHistory() {
             onChange={(value) => setSelectedCategory(value)}
             style={{ width: 200 }}
           >
-            {monthlyData?.categories?.map((cate: any) => (
-              <Select.Option key={cate.id} value={cate.id}>
-                {cate.categoryId}
-              </Select.Option>
-            ))}
+            {monthlyData?.categories?.map((cate: any) => {
+              const matched = categories.find((c) => c.id === cate.categoryId);
+              return (
+                <Select.Option key={cate.id} value={cate.id}>
+                  {matched ? matched.name : "Không xác định"}
+                </Select.Option>
+              );
+            })}
           </Select>
 
           <Input
@@ -214,12 +285,61 @@ export default function UserHistory() {
             Thêm
           </Button>
         </div>
+      </div>
+
+      {/* ====== PHẦN 2: LỊCH SỬ GIAO DỊCH ====== */}
+      <div
+        style={{
+          backgroundColor: "#fff",
+          borderRadius: 10,
+          padding: 24,
+          width: "80%",
+          margin: "0 auto 40px",
+          boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: 20,
+          }}
+        >
+          <Title level={5} style={{ margin: 0, fontSize: 15 }}>
+            🧾 Lịch Sử Giao Dịch (Theo Tháng)
+          </Title>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <Select
+              placeholder="Sắp xếp theo giá"
+              style={{ width: 160 }}
+              onChange={(value) => handleSort(value)}
+            >
+              <Select.Option value="asc">Tăng dần</Select.Option>
+              <Select.Option value="desc">Giảm dần</Select.Option>
+            </Select>
+
+            <Input
+              placeholder="Tìm nội dung"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              style={{ width: 150 }}
+            />
+
+            <Button type="primary" onClick={handleSearch}>
+              <FontAwesomeIcon icon={faMagnifyingGlass} />
+            </Button>
+          </div>
+        </div>
 
         {/* --- Bảng lịch sử giao dịch --- */}
         <Table
           bordered
           pagination={{ pageSize: 5 }}
-          dataSource={transactions}
+          dataSource={
+            filteredTransactions.length ? filteredTransactions : transactions
+          }
           rowKey="id"
         >
           <Table.Column
@@ -228,34 +348,34 @@ export default function UserHistory() {
             width={60}
           />
           <Table.Column
-            title="Danh mục"
+            title="Category"
             render={(record: any) => {
               const cat = monthlyData?.categories?.find(
                 (c: any) => c.id === record.categoryId
               );
-              return cat ? cat.categoryId : "Không xác định";
+              const matched = categories.find((c) => c.id === cat?.categoryId);
+              return matched ? matched.name : "Không xác định";
             }}
           />
+
           <Table.Column
-            title="Số tiền chi tiêu"
+            title="Budget"
             dataIndex="amount"
-            render={(value) => `${value.toLocaleString()} VND`}
+            render={(value) =>
+              value ? `${Number(value).toLocaleString()} VND` : "0 VND"
+            }
           />
-          <Table.Column title="Ghi chú" dataIndex="note" />
+          <Table.Column title="Note" dataIndex="note" />
+
           <Table.Column
-            title="Ngày tạo"
-            dataIndex="date"
-            render={(value) => dayjs(value).format("DD/MM/YYYY")}
-          />
-          <Table.Column
-            title="Hành động"
+            title="Actions"
             render={(record: any) => (
               <Button
                 type="link"
                 danger
                 onClick={() => handleDeleteTransaction(record.id)}
               >
-                Xóa
+                <FontAwesomeIcon icon={faTrashCan} />
               </Button>
             )}
           />

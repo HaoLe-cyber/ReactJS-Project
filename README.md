@@ -1,6 +1,4 @@
-## thêm check role admin cho cả 2 trang đăng nhập
-
-## thêm check role admin để chuyển hướng page
+## user sites: fix phần chọn tháng, fix phần quản lý balance
 
 # React + TypeScript + Vite
 

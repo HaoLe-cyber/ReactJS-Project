@@ -14,6 +14,7 @@ import UserLayout from "./pages/user/UserLayout";
 import UserInformation from "./pages/user/Information";
 import UserMonthlyCategory from "./pages/user/Category";
 import UserHistory from "./pages/user/History";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 
 export default function RouterSetup() {
   return (
@@ -33,7 +34,7 @@ export default function RouterSetup() {
       {/* --- admin routes --- */}
       <Route path="/admin/signin" element={<AdminSignin />} />
       <Route path="/admin" element={<AdminLayout />}>
-        {/* <Route index element={<AdminDashboard />} /> */}
+        <Route index element={<AdminDashboard />} />
         <Route path="users" element={<UsersManagement />} />
         <Route path="category" element={<CatagoryManagement />} />
       </Route>

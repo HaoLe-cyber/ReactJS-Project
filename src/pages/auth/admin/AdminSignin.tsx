@@ -1,7 +1,7 @@
 /* eslint-disable prefer-const */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Input, Button, Typography, Spin, Card, Checkbox } from "antd";
-import React, { useState, type FormEvent } from "react";
+import React, { useEffect, useState, type FormEvent } from "react";
 import "./AdminSignin.css";
 import { Apis } from "../../../apis";
 
@@ -9,6 +9,19 @@ export default function AdminSignin() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [generalError, setGeneralError] = useState("");
+
+  useEffect(() => {
+    function checkLoggedUser() {
+      const user = JSON.parse(localStorage.getItem("user"));
+
+      if (!user) {
+        window.location.href = "/signin";
+      } else {
+        window.location.href = "/";
+      }
+    }
+    checkLoggedUser();
+  }, []);
 
   // Validation states
   const [email, setEmail] = useState("");
