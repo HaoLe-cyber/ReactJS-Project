@@ -1,7 +1,7 @@
 /* eslint-disable prefer-const */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Input, Button, Typography, Spin, Card } from "antd";
-import React, { useState, type FormEvent } from "react";
+import React, { useEffect, useState, type FormEvent } from "react";
 import "./Signup.css";
 import { Apis } from "../../../apis";
 import backgroundImage from "../../../assets/images/background_image.png";
@@ -24,6 +24,20 @@ export default function Signin() {
     email: email,
     password: password,
   };
+
+  useEffect(() => {
+    function checkLoggedUser() {
+      const user = JSON.parse(localStorage.getItem("user"));
+
+      if (user && user.isAdmin) {
+        window.location.href = "/admin";
+      }
+      if (user && !user.isAdmin) {
+        window.location.href = "/user/information";
+      }
+    }
+    checkLoggedUser();
+  }, []);
 
   //Real-time validation
   const validateEmail = (value: string) => {

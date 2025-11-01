@@ -1,5 +1,3 @@
-## user sites: fix phần chọn tháng, fix phần quản lý balance
-
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

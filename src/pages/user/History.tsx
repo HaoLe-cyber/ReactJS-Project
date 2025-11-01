@@ -200,14 +200,21 @@ export default function UserHistory() {
             width: "80%",
           }}
         >
-          <p style={{ marginBottom: 0, color: "#16a34a", fontWeight: 500 }}>
+          <p
+            style={{
+              marginBottom: 0,
+              color: "#6B7280",
+              fontWeight: 500,
+              fontSize: 16,
+            }}
+          >
             Số tiền còn lại:{" "}
-            <span style={{ color: "#16a34a" }}>
+            <p style={{ color: "#16a34a", fontSize: 20 }}>
               {monthlyData?.balance
                 ? monthlyData.balance.toLocaleString()
                 : "0"}{" "}
               VND
-            </span>
+            </p>
           </p>
         </div>
 

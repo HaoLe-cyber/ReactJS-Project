@@ -46,7 +46,7 @@ export default function AdminDashboard() {
   const stats = [
     { title: "USER", value: totalUsers },
     { title: "CATEGORY", value: totalCategories },
-    { title: "SPENDING", value: totalTransactions },
+    { title: "SPENDING", value: totalTransactions.toLocaleString() },
     { title: "TOTAL MONEY", value: totalBalance.toLocaleString() },
   ];
 

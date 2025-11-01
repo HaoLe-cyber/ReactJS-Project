@@ -1,5 +1,5 @@
 import React from "react";
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 // import Home from "./pages/home/Home";
 
 import Signup from "./pages/auth/user/Signup";
@@ -20,9 +20,7 @@ export default function RouterSetup() {
   return (
     <Routes>
       {/* --- user routes --- */}
-      <Route path="/" element={<UserLayout />}>
-        <Route path="/" element={<UserInformation />} />
-      </Route>
+      <Route path="/" element={<Navigate to="/signin" replace />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/signin" element={<Signin />} />
       <Route path="/user" element={<UserLayout />}>
